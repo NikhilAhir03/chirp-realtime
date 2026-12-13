@@ -28,8 +28,9 @@ test('live posts, likes, replies and notifications between two users', async ({ 
 
   // Bob follows Alice from her profile.
   await b.goto(`/u/${alice}`);
-  await b.getByRole('button', { name: 'Follow', exact: true }).click();
-  await expect(b.getByRole('button', { name: 'Following' })).toBeVisible();
+  const profile = b.locator('.profile');
+  await profile.getByRole('button', { name: 'Follow', exact: true }).click();
+  await expect(profile.getByRole('button', { name: 'Following' })).toBeVisible();
   await b.getByRole('link', { name: 'Home' }).click();
 
   // Alice gets a live follow notification.
