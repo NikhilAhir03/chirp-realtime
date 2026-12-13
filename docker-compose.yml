@@ -1,0 +1,27 @@
+name: chirp
+
+services:
+  mongo:
+    image: mongo:8
+    volumes: [mongodata:/data/db]
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 3s
+      retries: 30
+
+  server:
+    build: ./server
+    environment:
+      MONGO_URL: mongodb://mongo:27017/chirp
+      JWT_SECRET: ${JWT_SECRET:-local-dev-secret-please-change-me-0123456789}
+      CORS_ORIGIN: http://localhost:8080
+    depends_on:
+      mongo: { condition: service_healthy }
+
+  web:
+    build: ./web
+    ports: ["8080:80"]
+    depends_on: [server]
+
+volumes:
+  mongodata:
